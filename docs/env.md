@@ -26,8 +26,9 @@
 - 재시작 시 SSH 포트와 GPU 조합이 바뀔 수 있음 → 세션마다 `nvidia-smi topo` 결과를 기록할 것
 
 ## 검증
-다음 세 가지 모드 모두 정상 생성 확인:
+다음 네 가지 모드 모두 정상 생성 확인:
 - 단일 GPU, eager
+- 단일 GPU, 최적화 모드 (torch.compile + CUDA graph)
 - TP=2, eager
 - TP=2, 최적화 모드 (torch.compile + CUDA graph)
 
