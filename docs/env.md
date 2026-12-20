@@ -30,3 +30,15 @@
 - 단일 GPU, eager
 - TP=2, eager
 - TP=2, 최적화 모드 (torch.compile + CUDA graph)
+
+## 검증 결과
+
+| 구성 | KV cache 토큰 | 2048토큰 기준 최대 동시 요청 | 비고 |
+|---|---|---|---|
+| Single, eager | 76,768 | 37 | |
+| Single, 최적화(compile + CUDA graph) | 73,488 | 36 | |
+| TP=2, eager | 211,392 | 103 | custom all-reduce 비활성화, PYNCCL 사용 |
+| TP=2, 최적화 | 198,048 | 97 | |
+
+- 공통: gpu_memory_utilization=0.8, max_model_len=2048, BF16
+- torch.compile 결과는 /root/.cache/vllm에 캐시됨 (첫 실행 36초, 이후 1초 미만)
