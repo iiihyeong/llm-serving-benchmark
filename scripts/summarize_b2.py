@@ -11,13 +11,15 @@ from pathlib import Path
 
 import numpy as np
 
-from run_b2 import CONDITIONS, make_trace
+from run_b2 import CONDITIONS, OUTPUT_LEN, WAVES, make_trace, wave_gaps
 
 # (이름, 분자 조건, 분모 조건)
 COMPARISONS = [
     ("무작위 도착: 긴 요청 / 짧은 요청", "random_long", "random_short"),
     ("1초 나중 도착: 긴 요청 / 짧은 요청", "apart_long", "apart_short"),
+    ("30ms 나중 도착: 긴 요청 / 짧은 요청", "after_long", "after_short"),
     ("30ms 먼저 도착: 긴 요청 / 짧은 요청", "before_long", "before_short"),
+    ("긴 요청: 30ms 먼저 / 30ms 나중", "before_long", "after_long"),
     ("긴 요청: 30ms 먼저 / 1초 나중", "before_long", "apart_long"),
     ("긴 요청: 30ms 나중 / 1초 나중", "after_long", "apart_long"),
     ("짧은 요청: 30ms 먼저 / 1초 나중", "before_short", "apart_short"),
@@ -26,14 +28,18 @@ COMPARED = ["TTFT P95", "TPOT P50", "E2E P95", "평균 동시 요청 수"]
 T_975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776}      # t 분포 97.5% 값 (자유도 1-4)
 
 
-def load(path, trace):
+def load(name, path, trace):
     with gzip.open(path, "rt") as f:
         d = json.load(f)
     if d["failed"] or d["input_lens"] != [r["input_length"] for r in trace]:
         raise ValueError(f"{path.name}: 실패한 요청이 있거나 요청 목록과 다름")
+    if set(d["output_lens"]) != {OUTPUT_LEN}:
+        raise ValueError(f"{path.name}: 출력이 {OUTPUT_LEN}토큰이 아닌 요청 있음")
     start, ttft = np.array(d["start_times"]), np.array(d["ttfts"])
     latency, out_len = np.array(d["latencies"]), np.array(d["output_lens"])
     return dict(is_target=np.array([r["role"] == "target" for r in trace]),
+                wave=np.array([-1 if r["wave"] is None else r["wave"] for r in trace]),
+                gaps=wave_gaps(name, trace, start),
                 start=start, first=start + ttft, end=start + latency, ttft=ttft, latency=latency,
                 tpot=(latency - ttft) / (out_len - 1),
                 # 토큰 도착 간격 가운데 100ms를 넘은 것만 요청별로 더한다
@@ -53,6 +59,9 @@ def summarize(d):
     begin, finish = start.min(), d["end"][t].max()
     busy = np.clip(d["end"], begin, finish) - np.clip(d["start"], begin, finish)
     ms = lambda x, q: np.percentile(x[t], q) * 1000
+    # 앞 묶음(함께 들어온 요청 포함)이 끝나기 전에 다음 묶음이 시작한 횟수
+    late = [d["end"][d["wave"] == w].max() > d["start"][d["wave"] == w + 1].min()
+            for w in range(WAVES - 1)] if d["gaps"] else []
     return {
         "측정 대상 수": int(t.sum()),
         "TTFT P50": ms(d["ttft"], 50), "TTFT P95": ms(d["ttft"], 95),
@@ -63,6 +72,8 @@ def summarize(d):
         "50ms 이내 도착(%)": 100 * np.mean(near),
         "앞에서 대기하던 요청 수(평균)": np.mean(ahead),
         "평균 동시 요청 수": busy.sum() / (finish - begin),
+        "묶음 최소 간격(ms)": min(d["gaps"]) * 1000 if d["gaps"] else "",
+        "다음 묶음과 겹친 횟수": sum(late) if d["gaps"] else "",
     }
 
 
@@ -90,12 +101,12 @@ def main():
     for name in CONDITIONS:
         for rep in reps:
             path = folder / f"{name}_r{rep}.json.gz"
-            if path.exists():
-                results[name, rep] = summarize(load(path, make_trace(name, rep)))
-            else:
-                missing.append(path.name)
+            try:
+                results[name, rep] = summarize(load(name, path, make_trace(name, rep)))
+            except (OSError, EOFError, ValueError, KeyError) as e:
+                missing.append(f"- {path.name}: {e}")
     if missing:
-        print("빠진 파일:", ", ".join(missing), "\n")
+        print("집계에서 뺀 파일 (빠졌거나 잘못됨)\n" + "\n".join(missing) + "\n")
     if not results:
         sys.exit(f"{folder}에 집계할 수 있는 결과가 없습니다.")
     write_csv(folder / "summary.csv",
@@ -109,7 +120,8 @@ def main():
         rows = [v for (n, _), v in results.items() if n == name]
         if rows:
             print(f"| {name} | " + " | ".join(
-                f"{np.median([r[k] for r in rows]):.1f}" for k in keys) + " |")
+                "-" if rows[0][k] == "" else f"{np.median([r[k] for r in rows]):.1f}"
+                for k in keys) + " |")
 
     table = []
     for title, a, b in COMPARISONS:

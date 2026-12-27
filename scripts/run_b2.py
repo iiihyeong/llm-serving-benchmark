@@ -1,8 +1,8 @@
 """추가 실험 B2 실행 스크립트 (조건은 docs/experiment_b2.md 참고)
 
 사용법
-  python scripts/run_b2.py pilot   # 7개 조건을 한 번씩
-  python scripts/run_b2.py main    # 7개 조건을 5회
+  python scripts/run_b2.py pilot   # 8개 조건을 한 번씩
+  python scripts/run_b2.py main    # 8개 조건을 5회
 
 이미 끝난 조건은 건너뛰므로, 중간에 끊기면 같은 명령을 다시 실행하면 된다.
 단, 워크스페이스나 GPU가 바뀌었으면 이어서 측정하지 않는다.
@@ -40,13 +40,15 @@ CONDITIONS = {
     "random_long": (LONG, None),
     "before_short": (SHORT, -0.03),   # 30ms 먼저
     "before_long": (LONG, -0.03),
-    "after_long": (LONG, 0.03),       # 30ms 나중
+    "after_short": (SHORT, 0.03),     # 30ms 나중
+    "after_long": (LONG, 0.03),
     "apart_short": (SHORT, 1.0),      # 1초 나중 (측정 대상이 토큰을 생성하는 도중)
     "apart_long": (LONG, 1.0),
 }
 
 MAX_LAG = 0.025              # 계획한 시각과 실제 시작 시각의 차이(초)
 MAX_LATE_SHARE = 0.05        # 위 값을 넘는 요청의 최대 비율
+MIN_GAP = 0.01               # 묶음 조건에서 먼저 온 묶음과 나중에 온 묶음 사이의 최소 간격(초)
 
 
 def make_trace(name, rep):
@@ -72,7 +74,8 @@ def make_trace(name, rep):
             first = (rep * 1000 + i) * 100 + (50 if role == "background" else 0)
             trace.append({"timestamp": round(float(t), 4), "input_length": length,
                           "output_length": OUTPUT_LEN,
-                          "hash_ids": [first + k for k in range(length // SHORT)], "role": role})
+                          "hash_ids": [first + k for k in range(length // SHORT)], "role": role,
+                          "wave": None if offset is None else i // WAVE_SIZE})
     return sorted(trace, key=lambda r: r["timestamp"])
 
 
@@ -100,13 +103,33 @@ def run_bench(trace_path, requests, logpath, save_to=None):
                 proc.kill()
 
 
-def check(path, trace):
+def wave_gaps(name, trace, start):
+    """묶음마다 먼저 와야 하는 쪽의 마지막 요청부터 나중에 와야 하는 쪽의 첫 요청까지의 시간(초).
+    0보다 작으면 순서가 섞인 것이다. 무작위 조건이면 빈 목록"""
+    offset = CONDITIONS[name][1]
+    if offset is None:
+        return []
+    gaps = []
+    for w in range(WAVES):
+        times = {role: [s for s, r in zip(start, trace) if r["wave"] == w and r["role"] == role]
+                 for role in ("target", "background")}
+        first, second = (("background", "target") if offset < 0 else ("target", "background"))
+        gaps.append(min(times[second]) - max(times[first]))
+    return gaps
+
+
+def check(name, path, trace):
     """제외 사유를 돌려준다. 문제가 없으면 None"""
     d = json.loads(path.read_text())
     if d["failed"] or len(d["start_times"]) != len(trace):
         return "실패한 요청 있음"
     if d["input_lens"] != [r["input_length"] for r in trace]:
         return "입력 길이나 순서가 요청 목록과 다름"
+    if set(d["output_lens"]) != {OUTPUT_LEN}:
+        return f"출력이 {OUTPUT_LEN}토큰이 아닌 요청 있음"
+    gaps = wave_gaps(name, trace, d["start_times"])
+    if gaps and min(gaps) < MIN_GAP:
+        return f"묶음의 순서나 간격이 계획과 다름 (최소 간격 {min(gaps) * 1000:.0f}ms)"
     lag = np.array(d["start_times"]) - np.array([r["timestamp"] for r in trace])
     late = np.mean(np.abs(lag - np.median(lag)) > MAX_LAG)
     if late > MAX_LATE_SHARE:
@@ -143,7 +166,7 @@ def measure(name, rep, out, monitor):
             began = time.time()
             ok = run_bench(out / "traces" / f"{label}.jsonl", len(trace),
                            out / "logs" / f"{label}.log", path)
-            reason = check(path, trace) if ok and path.exists() else "벤치마크 오류"
+            reason = check(name, path, trace) if ok and path.exists() else "벤치마크 오류"
         seconds = round(time.time() - began)
         record(out, event="run", name=label, attempt=attempt, seconds=seconds,
                requests=len(trace), excluded=reason, gpu_log_ok=monitor.is_ok())
