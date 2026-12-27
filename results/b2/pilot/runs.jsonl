@@ -1,0 +1,10 @@
+{"event": "session", "gpus": ["GPU-d532298b-7bb9-e2cd-43c5-f6ff2c3f48e4", "GPU-99d36e69-89d4-ea7d-8d48-1b4bc876533d"], "started": 1798347035, "time": "2026-12-27T12:08:38"}
+{"event": "server", "config": "single", "gpus": "0", "cmd": "/root/venv-cu129/bin/vllm serve Qwen/Qwen3-4B --port 8000 --max-model-len 2048 --gpu-memory-utilization 0.8 --no-enable-prefix-caching", "time": "2026-12-27T12:08:38"}
+{"event": "run", "name": "random_short_r90", "attempt": 1, "seconds": 133, "requests": 440, "excluded": null, "gpu_log_ok": true, "time": "2026-12-27T12:12:05"}
+{"event": "run", "name": "apart_long_r90", "attempt": 1, "seconds": 61, "requests": 160, "excluded": null, "gpu_log_ok": true, "time": "2026-12-27T12:13:31"}
+{"event": "run", "name": "apart_short_r90", "attempt": 1, "seconds": 60, "requests": 160, "excluded": null, "gpu_log_ok": true, "time": "2026-12-27T12:14:55"}
+{"event": "run", "name": "after_long_r90", "attempt": 1, "seconds": 61, "requests": 160, "excluded": null, "gpu_log_ok": true, "time": "2026-12-27T12:16:19"}
+{"event": "run", "name": "after_short_r90", "attempt": 1, "seconds": 59, "requests": 160, "excluded": null, "gpu_log_ok": true, "time": "2026-12-27T12:17:42"}
+{"event": "run", "name": "before_long_r90", "attempt": 1, "seconds": 60, "requests": 160, "excluded": null, "gpu_log_ok": true, "time": "2026-12-27T12:19:07"}
+{"event": "run", "name": "before_short_r90", "attempt": 1, "seconds": 59, "requests": 160, "excluded": null, "gpu_log_ok": true, "time": "2026-12-27T12:20:29"}
+{"event": "run", "name": "random_long_r90", "attempt": 1, "seconds": 133, "requests": 440, "excluded": null, "gpu_log_ok": true, "time": "2026-12-27T12:23:10"}

@@ -1,0 +1,40 @@
+{"timestamp": 0.0479, "input_length": 1024, "output_length": 128, "hash_ids": [99000050, 99000051, 99000052, 99000053, 99000054, 99000055, 99000056, 99000057], "role": "background", "wave": null}
+{"timestamp": 0.1257, "input_length": 1024, "output_length": 128, "hash_ids": [99000150, 99000151, 99000152, 99000153, 99000154, 99000155, 99000156, 99000157], "role": "background", "wave": null}
+{"timestamp": 0.9193, "input_length": 1024, "output_length": 128, "hash_ids": [99000250, 99000251, 99000252, 99000253, 99000254, 99000255, 99000256, 99000257], "role": "background", "wave": null}
+{"timestamp": 1.329, "input_length": 1024, "output_length": 128, "hash_ids": [99000350, 99000351, 99000352, 99000353, 99000354, 99000355, 99000356, 99000357], "role": "background", "wave": null}
+{"timestamp": 2.5205, "input_length": 1024, "output_length": 128, "hash_ids": [99000450, 99000451, 99000452, 99000453, 99000454, 99000455, 99000456, 99000457], "role": "background", "wave": null}
+{"timestamp": 2.9429, "input_length": 1024, "output_length": 128, "hash_ids": [99000550, 99000551, 99000552, 99000553, 99000554, 99000555, 99000556, 99000557], "role": "background", "wave": null}
+{"timestamp": 3.6385, "input_length": 1024, "output_length": 128, "hash_ids": [99000650, 99000651, 99000652, 99000653, 99000654, 99000655, 99000656, 99000657], "role": "background", "wave": null}
+{"timestamp": 3.8629, "input_length": 1024, "output_length": 128, "hash_ids": [99000750, 99000751, 99000752, 99000753, 99000754, 99000755, 99000756, 99000757], "role": "background", "wave": null}
+{"timestamp": 3.8974, "input_length": 1024, "output_length": 128, "hash_ids": [99000850, 99000851, 99000852, 99000853, 99000854, 99000855, 99000856, 99000857], "role": "background", "wave": null}
+{"timestamp": 4.0964, "input_length": 1024, "output_length": 128, "hash_ids": [99000950, 99000951, 99000952, 99000953, 99000954, 99000955, 99000956, 99000957], "role": "background", "wave": null}
+{"timestamp": 4.2762, "input_length": 1024, "output_length": 128, "hash_ids": [99001050, 99001051, 99001052, 99001053, 99001054, 99001055, 99001056, 99001057], "role": "background", "wave": null}
+{"timestamp": 4.9665, "input_length": 1024, "output_length": 128, "hash_ids": [99001150, 99001151, 99001152, 99001153, 99001154, 99001155, 99001156, 99001157], "role": "background", "wave": null}
+{"timestamp": 5.2304, "input_length": 1024, "output_length": 128, "hash_ids": [99001250, 99001251, 99001252, 99001253, 99001254, 99001255, 99001256, 99001257], "role": "background", "wave": null}
+{"timestamp": 5.4357, "input_length": 1024, "output_length": 128, "hash_ids": [99001350, 99001351, 99001352, 99001353, 99001354, 99001355, 99001356, 99001357], "role": "background", "wave": null}
+{"timestamp": 5.5868, "input_length": 1024, "output_length": 128, "hash_ids": [99001450, 99001451, 99001452, 99001453, 99001454, 99001455, 99001456, 99001457], "role": "background", "wave": null}
+{"timestamp": 5.701, "input_length": 1024, "output_length": 128, "hash_ids": [99001550, 99001551, 99001552, 99001553, 99001554, 99001555, 99001556, 99001557], "role": "background", "wave": null}
+{"timestamp": 7.2675, "input_length": 1024, "output_length": 128, "hash_ids": [99001650, 99001651, 99001652, 99001653, 99001654, 99001655, 99001656, 99001657], "role": "background", "wave": null}
+{"timestamp": 7.2788, "input_length": 1024, "output_length": 128, "hash_ids": [99001750, 99001751, 99001752, 99001753, 99001754, 99001755, 99001756, 99001757], "role": "background", "wave": null}
+{"timestamp": 7.3029, "input_length": 1024, "output_length": 128, "hash_ids": [99001850, 99001851, 99001852, 99001853, 99001854, 99001855, 99001856, 99001857], "role": "background", "wave": null}
+{"timestamp": 8.7336, "input_length": 1024, "output_length": 128, "hash_ids": [99001950, 99001951, 99001952, 99001953, 99001954, 99001955, 99001956, 99001957], "role": "background", "wave": null}
+{"timestamp": 9.0492, "input_length": 1024, "output_length": 128, "hash_ids": [99002050, 99002051, 99002052, 99002053, 99002054, 99002055, 99002056, 99002057], "role": "background", "wave": null}
+{"timestamp": 9.9224, "input_length": 1024, "output_length": 128, "hash_ids": [99002150, 99002151, 99002152, 99002153, 99002154, 99002155, 99002156, 99002157], "role": "background", "wave": null}
+{"timestamp": 10.387, "input_length": 128, "output_length": 128, "hash_ids": [99000000], "role": "target", "wave": null}
+{"timestamp": 10.4173, "input_length": 128, "output_length": 128, "hash_ids": [99000100], "role": "target", "wave": null}
+{"timestamp": 10.6039, "input_length": 128, "output_length": 128, "hash_ids": [99000200], "role": "target", "wave": null}
+{"timestamp": 10.7347, "input_length": 128, "output_length": 128, "hash_ids": [99000300], "role": "target", "wave": null}
+{"timestamp": 11.1715, "input_length": 1024, "output_length": 128, "hash_ids": [99002250, 99002251, 99002252, 99002253, 99002254, 99002255, 99002256, 99002257], "role": "background", "wave": null}
+{"timestamp": 11.3463, "input_length": 128, "output_length": 128, "hash_ids": [99000400], "role": "target", "wave": null}
+{"timestamp": 11.4489, "input_length": 1024, "output_length": 128, "hash_ids": [99002350, 99002351, 99002352, 99002353, 99002354, 99002355, 99002356, 99002357], "role": "background", "wave": null}
+{"timestamp": 11.6515, "input_length": 128, "output_length": 128, "hash_ids": [99000500], "role": "target", "wave": null}
+{"timestamp": 11.6555, "input_length": 128, "output_length": 128, "hash_ids": [99000600], "role": "target", "wave": null}
+{"timestamp": 11.6886, "input_length": 128, "output_length": 128, "hash_ids": [99000700], "role": "target", "wave": null}
+{"timestamp": 12.1328, "input_length": 1024, "output_length": 128, "hash_ids": [99002450, 99002451, 99002452, 99002453, 99002454, 99002455, 99002456, 99002457], "role": "background", "wave": null}
+{"timestamp": 12.3125, "input_length": 128, "output_length": 128, "hash_ids": [99000800], "role": "target", "wave": null}
+{"timestamp": 12.9268, "input_length": 1024, "output_length": 128, "hash_ids": [99002550, 99002551, 99002552, 99002553, 99002554, 99002555, 99002556, 99002557], "role": "background", "wave": null}
+{"timestamp": 13.0371, "input_length": 1024, "output_length": 128, "hash_ids": [99002650, 99002651, 99002652, 99002653, 99002654, 99002655, 99002656, 99002657], "role": "background", "wave": null}
+{"timestamp": 13.2928, "input_length": 128, "output_length": 128, "hash_ids": [99000900], "role": "target", "wave": null}
+{"timestamp": 13.3202, "input_length": 128, "output_length": 128, "hash_ids": [99001000], "role": "target", "wave": null}
+{"timestamp": 13.5873, "input_length": 128, "output_length": 128, "hash_ids": [99001100], "role": "target", "wave": null}
+{"timestamp": 13.7373, "input_length": 1024, "output_length": 128, "hash_ids": [99002750, 99002751, 99002752, 99002753, 99002754, 99002755, 99002756, 99002757], "role": "background", "wave": null}
