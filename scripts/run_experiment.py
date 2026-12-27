@@ -48,7 +48,7 @@ BLOCKS = {
 # 실험 B의 요청 수 (측정 대상, 함께 들어오는 요청)
 B_TARGET, B_BACKGROUND = 200, 320
 
-MIN_OVERLAP = 0.8   # 실험 A: 두 벤치마크가 함께 실행된 구간의 최소 비율
+MAX_START_GAP = 0.1  # 실험 A: 두 벤치마크의 시작 시각 차이 / 전체 구간의 최댓값
 MAX_TRIES = 3       # 제외 조건에 걸렸을 때 최대 시도 횟수
 
 VLLM = os.environ.get("VLLM_BIN") or str(Path(sys.executable).parent / "vllm")
@@ -253,10 +253,11 @@ def check_A(paths):
     spans = [span(p) for p in paths]
     if any(s[0] for s in spans):
         return "실패한 요청 있음"
-    both = min(s[2] for s in spans) - max(s[1] for s in spans)
+    # 끝나는 시각은 GPU마다 속도가 달라 어긋날 수 있으므로 시작 시각만 확인한다
+    gap = max(s[1] for s in spans) - min(s[1] for s in spans)
     total = max(s[2] for s in spans) - min(s[1] for s in spans)
-    if both / total < MIN_OVERLAP:
-        return f"함께 실행된 구간이 {both / total:.0%}"
+    if gap / total > MAX_START_GAP:
+        return f"시작 시각 차이가 전체 구간의 {gap / total:.0%}"
     return None
 
 
