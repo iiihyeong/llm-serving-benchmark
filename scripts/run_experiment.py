@@ -6,6 +6,7 @@
   python scripts/run_experiment.py B            # 실험 B의 5쌍
 
 이미 끝난 조건은 건너뛰므로, 중간에 끊기면 같은 명령을 다시 실행하면 된다.
+단, 실험 A는 워크스페이스나 GPU가 바뀌었으면 이어서 측정하지 않는다.
 """
 import argparse
 import datetime
@@ -16,6 +17,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -43,6 +45,9 @@ BLOCKS = {
     5: ["tp2", "single", "replica"],
 }
 
+# 실험 B의 요청 수 (측정 대상, 함께 들어오는 요청)
+B_TARGET, B_BACKGROUND = 200, 320
+
 MIN_OVERLAP = 0.8   # 실험 A: 두 벤치마크가 함께 실행된 구간의 최소 비율
 MAX_TRIES = 3       # 제외 조건에 걸렸을 때 최대 시도 횟수
 
@@ -60,6 +65,69 @@ def record(out, **info):
     info["time"] = datetime.datetime.now().isoformat(timespec="seconds")
     with open(out / "runs.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps(info, ensure_ascii=False) + "\n")
+
+
+# ---------- GPU 기록과 세션 확인 ----------
+
+class GpuMonitor:
+    """5초마다 GPU 두 장의 상태를 gpu.csv에 남긴다."""
+    FIELDS = "timestamp,index,temperature.gpu,clocks.sm,power.draw,clocks_throttle_reasons.active"
+
+    def __init__(self, out):
+        self.path = out / "gpu.csv"
+        self.last_ok = 0
+        if not self.path.exists():
+            self.path.write_text(self.FIELDS + "\n")
+        threading.Thread(target=self._loop, daemon=True).start()
+
+    def _loop(self):
+        while True:
+            try:
+                text = subprocess.run(
+                    ["nvidia-smi", f"--query-gpu={self.FIELDS}", "--format=csv,noheader"],
+                    capture_output=True, text=True, timeout=20).stdout
+                with open(self.path, "a") as f:
+                    f.write(text)
+                rows = [line.split(", ") for line in text.splitlines()]
+                if {r[1] for r in rows if len(r) == 6 and r[2].isdigit()} >= {"0", "1"}:
+                    self.last_ok = time.time()
+            except (OSError, subprocess.SubprocessError):
+                pass                       # last_ok가 갱신되지 않아 ensure에서 걸린다
+            time.sleep(5)
+
+    def is_ok(self):
+        return time.time() - self.last_ok < 30
+
+    def ensure(self):
+        """최근 30초 안에 정상 기록이 없으면 30초 더 기다려 보고, 그래도 없으면 멈춘다."""
+        end = time.time() + 30
+        while not self.is_ok():
+            if time.time() > end:
+                raise RuntimeError(f"GPU 상태가 기록되지 않습니다. {self.path}를 확인하세요.")
+            time.sleep(1)
+
+
+def session_id():
+    """배정된 GPU와 컨테이너가 켜진 시각. 워크스페이스를 다시 켜면 달라진다."""
+    gpus = subprocess.run(["nvidia-smi", "--query-gpu=uuid", "--format=csv,noheader"],
+                          capture_output=True, text=True, check=True).stdout.split()
+    boot = next(int(line.split()[1]) for line in open("/proc/stat") if line.startswith("btime"))
+    ticks = int(open("/proc/1/stat").read().rsplit(")", 1)[1].split()[19])
+    return {"gpus": gpus, "started": round(boot + ticks / os.sysconf("SC_CLK_TCK"))}
+
+
+def check_session(out, strict):
+    path, now = out / "session_id.json", session_id()
+    if path.exists():
+        before = json.loads(path.read_text())
+        if before["gpus"] != now["gpus"] or abs(before["started"] - now["started"]) > 10:
+            if strict:
+                raise RuntimeError(
+                    "이 블록은 다른 세션에서 시작됐습니다. 이어서 측정하지 않습니다.\n"
+                    f"기존 폴더의 이름을 바꾸고 처음부터 다시 실행하세요:\n  mv {out} {out}_incomplete")
+            log("주의: 이전 실행과 세션이나 GPU가 다릅니다. 기록을 남기고 이어서 측정합니다.")
+    record(out, event="session", **now)
+    path.write_text(json.dumps(now))
 
 
 # ---------- 서버 ----------
@@ -201,35 +269,69 @@ def check_B(paths):
     return None
 
 
-def measure(name, clients, out, check, delay=0):
+def is_complete(path, requests):
+    """압축된 결과 파일이 정상적으로 읽히고 요청 수가 맞는지 확인한다."""
+    try:
+        with gzip.open(path, "rt") as f:
+            d = json.load(f)
+        return d["failed"] == 0 and len(d["start_times"]) == requests
+    except (OSError, EOFError, ValueError, KeyError):
+        return False
+
+
+def free_name(path, label):
+    """기존 파일을 덮어쓰지 않도록 비어 있는 번호를 찾는다. 예: ..._excluded1.json.gz"""
+    i = 1
+    while (new := path.with_name(f"{path.stem}_{label}{i}.json.gz")).exists():
+        i += 1
+    return new
+
+
+def compress(path, target):
+    """임시 파일에 먼저 쓰고 이름을 바꿔, 도중에 끊겨도 반쪽 파일이 남지 않게 한다."""
+    tmp = Path(f"{target}.tmp")
+    with open(path, "rb") as src, gzip.open(tmp, "wb") as dst:
+        shutil.copyfileobj(src, dst)
+    tmp.rename(target)
+    path.unlink()
+
+
+def measure(name, clients, out, check, monitor, delay=0):
     """워밍업 후 측정한다. 제외 조건에 걸리면 원본을 남기고 다시 측정한다."""
     paths = [out / f"{name}_{c.pop('tag')}.json" for c in clients]
-    if all(Path(f"{p}.gz").exists() for p in paths):
+    finals = [Path(f"{p}.gz") for p in paths]
+    if all(is_complete(f, c["requests"]) for f, c in zip(finals, clients)):
         log(f"{name}: 이미 있음, 건너뜀")
         return
+    # 이전에 끊긴 실행이 남긴 파일은 지우지 않고 이름을 바꿔 둔다
+    for p, f in zip(paths, finals):
+        if p.exists():
+            compress(p, free_name(p, "interrupted"))
+        if f.exists():
+            f.rename(free_name(p, "interrupted"))
 
     warm_total = max(10, 2 * sum(c["concurrency"] for c in clients))
     warm = [{**c, "requests": -(-warm_total // len(clients)), "seed": c["seed"] + 5000}
             for c in clients]
 
     for attempt in range(1, MAX_TRIES + 1):
-        run_clients(warm, out, f"warmup_{name}")
+        monitor.ensure()
         began = time.time()
-        ok = run_clients([{**c, "save_to": p} for c, p in zip(clients, paths)], out, name, delay)
-        if ok and all(p.exists() for p in paths):
-            reason = check(paths)
+        if not run_clients(warm, out, f"warmup_{name}"):
+            reason = "워밍업 실패"
         else:
-            reason = "벤치마크 오류"
-        record(out, event="run", name=name, attempt=attempt, seconds=round(time.time() - began),
-               clients=clients, excluded=reason)
-        for p in paths:
+            began = time.time()
+            ok = run_clients([{**c, "save_to": p} for c, p in zip(clients, paths)],
+                             out, name, delay)
+            reason = check(paths) if ok and all(p.exists() for p in paths) else "벤치마크 오류"
+        seconds = round(time.time() - began)
+        record(out, event="run", name=name, attempt=attempt, seconds=seconds,
+               clients=clients, excluded=reason, gpu_log_ok=monitor.is_ok())
+        for p, f in zip(paths, finals):
             if p.exists():
-                target = p if reason is None else p.with_name(f"{p.stem}_excluded{attempt}.json")
-                with open(p, "rb") as src, gzip.open(f"{target}.gz", "wb") as dst:
-                    shutil.copyfileobj(src, dst)
-                p.unlink()
+                compress(p, f if reason is None else free_name(p, "excluded"))
         if reason is None:
-            log(f"{name}: 완료 ({time.time() - began:.0f}초)")
+            log(f"{name}: 완료 ({seconds}초)")
             return
         log(f"{name}: 제외하고 다시 측정 ({reason})")
     raise RuntimeError(f"{name}: {MAX_TRIES}번 모두 제외됨. {out}/logs를 확인하세요.")
@@ -237,7 +339,7 @@ def measure(name, clients, out, check, delay=0):
 
 # ---------- 실험 ----------
 
-def experiment_A(block, out, seed):
+def experiment_A(block, out, seed, monitor):
     levels = sorted(REQUESTS, reverse=(block % 2 == 0))
     for config in BLOCKS[block]:
         servers = start_servers(config, out)
@@ -250,12 +352,12 @@ def experiment_A(block, out, seed):
                 clients = [dict(tag=f"client{i + 1}", port=ports[i % len(ports)],
                                 concurrency=c // n, requests=REQUESTS[c] // n,
                                 input_len=512, seed=seed + 100 * i) for i in range(n)]
-                measure(f"{config}_c{c:02d}", clients, out, check_A)
+                measure(f"{config}_c{c:02d}", clients, out, check_A, monitor)
         finally:
             stop_servers(servers)
 
 
-def experiment_B(pairs, out, seed):
+def experiment_B(pairs, out, seed, monitor):
     servers = start_servers("single", out)
     try:
         for pair in range(1, pairs + 1):
@@ -264,12 +366,12 @@ def experiment_B(pairs, out, seed):
                 conditions.reverse()
             for label, background_len in conditions:
                 clients = [
-                    dict(tag="background", port=8000, concurrency=8, requests=320,
+                    dict(tag="background", port=8000, concurrency=8, requests=B_BACKGROUND,
                          input_len=background_len, seed=seed + 100 + pair),
-                    dict(tag="target", port=8000, concurrency=8, requests=200,
+                    dict(tag="target", port=8000, concurrency=8, requests=B_TARGET,
                          input_len=128, seed=seed + pair),
                 ]
-                measure(f"mix_{label}_p{pair}", clients, out, check_B, delay=10)
+                measure(f"mix_{label}_p{pair}", clients, out, check_B, monitor, delay=10)
     finally:
         stop_servers(servers)
 
@@ -286,31 +388,24 @@ def main():
     out = ROOT / "results" / folder
     (out / "logs").mkdir(parents=True, exist_ok=True)
 
-    # 세션 정보와 GPU 상태 기록
+    check_session(out, strict=(args.experiment == "A"))
     with open(out / "session.txt", "a") as f:
         f.write(f"\n===== {datetime.datetime.now()} =====\n")
         f.flush()
         for cmd in (["nvidia-smi"], ["nvidia-smi", "topo", "-m"], ["nvidia-smi", "topo", "-p2p", "r"]):
             subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT)
-    gpu_csv = open(out / "gpu.csv", "a")
-    monitor = subprocess.Popen(
-        ["nvidia-smi", "--query-gpu=timestamp,index,temperature.gpu,clocks.sm,power.draw,"
-         "clocks_throttle_reasons.active", "--format=csv", "-l", "5"],
-        stdout=gpu_csv, stderr=subprocess.STDOUT)
+    monitor = GpuMonitor(out)
 
     began = time.time()
-    try:
-        if args.experiment == "pilot":
-            experiment_A(1, out, seed=9000)
-            log(f"실험 A 1블록: {(time.time() - began) / 60:.0f}분")
-            experiment_B(1, out, seed=9000)
-        elif args.experiment == "A":
-            experiment_A(args.block, out, seed=args.block)
-        else:
-            experiment_B(5, out, seed=0)
-        log(f"전부 끝남. 총 {(time.time() - began) / 60:.0f}분. 결과: {out}")
-    finally:
-        monitor.terminate()
+    if args.experiment == "pilot":
+        experiment_A(1, out, 9000, monitor)
+        log(f"실험 A 1블록: {(time.time() - began) / 60:.0f}분")
+        experiment_B(1, out, 9000, monitor)
+    elif args.experiment == "A":
+        experiment_A(args.block, out, args.block, monitor)
+    else:
+        experiment_B(5, out, 0, monitor)
+    log(f"전부 끝남. 총 {(time.time() - began) / 60:.0f}분. 결과: {out}")
 
 
 if __name__ == "__main__":
