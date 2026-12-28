@@ -1,0 +1,45 @@
+기본 스케줄러 설정 확인 (2026-12-28)
+
+대상: vLLM 0.32.0, Qwen/Qwen3-4B, RTX 3090 1장(GPU 0)
+서버 옵션: --max-model-len 2048 --gpu-memory-utilization 0.8 --no-enable-prefix-caching
+
+| 항목 | 1. 소스 기반 기본값 | 2. 설정 생성 코드로 재구성 | 3. 실제 서버에서 확인 |
+|---|---|---|---|
+| max_num_batched_tokens | 2048 | 2048 | 확인하지 못함 |
+| max_num_seqs | 256 | 256 | 확인하지 못함 |
+| enable_chunked_prefill | 모델이 지원하면 True | True | True |
+| scheduling policy | fcfs | fcfs | 확인하지 못함 |
+
+1. 소스 기반 기본값
+- max_num_batched_tokens, max_num_seqs: EngineArgs.get_batch_defaults(1)의 OPENAI_API_SERVER 값.
+  설치된 vllm/engine/arg_utils.py에서 메서드와 호출 방식을 확인하고 실행했다.
+  출력: max_num_batched_tokens=2048, max_num_seqs=256
+- enable_chunked_prefill: 옵션이 없으면 model_config.is_chunked_prefill_supported 값을 쓴다 (arg_utils.py).
+- scheduling policy: SchedulerConfig.policy의 기본값 (config/scheduler.py).
+
+2. 설정 생성 코드로 재구성한 값
+- 서버를 띄우지 않고, 위 서버 옵션을 vllm serve의 인자 파서에 넣은 뒤
+  AsyncEngineArgs.create_engine_config(usage_context=OPENAI_API_SERVER)로 만든 scheduler_config를 읽었다.
+- 환경: CUDA_VISIBLE_DEVICES=0, HF_HUB_OFFLINE=1, VLLM_USE_FLASHINFER_SAMPLER=0
+- 파일럿 서버와 같은 코드로 만든 값이지만, 실행 중인 서버에서 읽은 값은 아니다.
+
+3. 실제 서버에서 확인한 값
+- 파일럿의 기본 설정 서버와 실험 D 서버의 엔진 시작 로그에 enable_chunked_prefill=True가 있다.
+- 나머지 세 항목은 두 서버의 로그에 나오지 않는다.
+- run_cd.py의 /server_info 조회는 HTTP 500으로 실패해 default_scheduler_config.json이 만들어지지 않았다.
+  원인: 환경 정보를 모으는 vllm/collect_env.py의 get_pip_packages에서 패키지 목록 명령의 출력이 None이었다
+  (AttributeError: 'NoneType' object has no attribute 'splitlines').
+
+재구성에 쓴 코드
+from vllm.utils.argparse_utils import FlexibleArgumentParser
+from vllm.engine.arg_utils import AsyncEngineArgs
+from vllm.entrypoints.launchers.cli_args import make_arg_parser
+from vllm.usage.usage_lib import UsageContext
+if __name__ == "__main__":
+    p = make_arg_parser(FlexibleArgumentParser())
+    a = p.parse_args(["--model","Qwen/Qwen3-4B","--port","8000","--max-model-len","2048","--gpu-memory-utilization","0.8","--no-enable-prefix-caching"])
+    e = AsyncEngineArgs.from_cli_args(a)
+    print("ARGS", e.max_num_batched_tokens, e.max_num_seqs, e.enable_chunked_prefill, e.scheduling_policy)
+    s = e.create_engine_config(usage_context=UsageContext.OPENAI_API_SERVER).scheduler_config
+    for n in ("max_num_batched_tokens","max_num_seqs","enable_chunked_prefill","policy","max_num_partial_prefills","long_prefill_token_threshold","async_scheduling"):
+        print("RESULT", n, "=", getattr(s, n, "N/A"))

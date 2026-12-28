@@ -1,0 +1,1 @@
+{"event": "server", "label": "default", "cmd": "/root/venv-cu129/bin/vllm serve Qwen/Qwen3-4B --port 8000 --max-model-len 2048 --gpu-memory-utilization 0.8 --no-enable-prefix-caching --host 127.0.0.1", "kv_cache_tokens": 76544, "time": "2026-12-28T07:28:17"}
