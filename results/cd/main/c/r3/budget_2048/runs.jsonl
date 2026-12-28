@@ -1,0 +1,5 @@
+{"event": "server", "label": "budget2048", "cmd": "/root/venv-cu129/bin/vllm serve Qwen/Qwen3-4B --port 8000 --max-model-len 2048 --gpu-memory-utilization 0.8 --no-enable-prefix-caching --max-num-batched-tokens 2048", "kv_cache_tokens": 76544, "time": "2026-12-28T09:23:25"}
+{"event": "run", "name": "random_long_r3", "attempt": 1, "seconds": 131, "requests": 440, "excluded": null, "gpu_log_ok": true, "time": "2026-12-28T09:26:02"}
+{"event": "run", "name": "throughput_r3", "attempt": 1, "seconds": 91, "clients": [{"port": 8000, "concurrency": 32, "requests": 320, "input_len": 512, "seed": 3}, {"port": 8000, "concurrency": 32, "requests": 320, "input_len": 512, "seed": 103}], "excluded": null, "gpu_log_ok": true, "time": "2026-12-28T09:27:58"}
+{"event": "run", "name": "apart_long_r3", "attempt": 1, "seconds": 60, "requests": 160, "excluded": null, "gpu_log_ok": true, "time": "2026-12-28T09:29:22"}
+{"event": "run", "name": "before_long_r3", "attempt": 1, "seconds": 60, "requests": 160, "excluded": null, "gpu_log_ok": true, "time": "2026-12-28T09:30:47"}

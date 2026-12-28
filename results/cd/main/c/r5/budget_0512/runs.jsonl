@@ -1,0 +1,6 @@
+{"event": "server", "label": "budget512", "cmd": "/root/venv-cu129/bin/vllm serve Qwen/Qwen3-4B --port 8000 --max-model-len 2048 --gpu-memory-utilization 0.8 --no-enable-prefix-caching --max-num-batched-tokens 512", "kv_cache_tokens": 77040, "time": "2026-12-28T10:38:03"}
+{"event": "run", "name": "random_long_r5", "attempt": 1, "seconds": 132, "requests": 440, "excluded": null, "gpu_log_ok": true, "time": "2026-12-28T10:40:41"}
+{"event": "run", "name": "before_long_r5", "attempt": 1, "seconds": 60, "requests": 160, "excluded": "묶음의 순서나 간격이 계획과 다름 (최소 간격 4ms)", "gpu_log_ok": true, "time": "2026-12-28T10:42:06"}
+{"event": "run", "name": "before_long_r5", "attempt": 2, "seconds": 60, "requests": 160, "excluded": null, "gpu_log_ok": true, "time": "2026-12-28T10:43:30"}
+{"event": "run", "name": "throughput_r5", "attempt": 1, "seconds": 105, "clients": [{"port": 8000, "concurrency": 32, "requests": 320, "input_len": 512, "seed": 5}, {"port": 8000, "concurrency": 32, "requests": 320, "input_len": 512, "seed": 105}], "excluded": null, "gpu_log_ok": true, "time": "2026-12-28T10:45:44"}
+{"event": "run", "name": "apart_long_r5", "attempt": 1, "seconds": 61, "requests": 160, "excluded": null, "gpu_log_ok": true, "time": "2026-12-28T10:47:09"}

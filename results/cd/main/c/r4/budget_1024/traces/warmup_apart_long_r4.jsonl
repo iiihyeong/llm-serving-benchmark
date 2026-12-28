@@ -1,0 +1,40 @@
+{"timestamp": 1.0, "input_length": 128, "output_length": 128, "hash_ids": [90400000], "role": "target", "wave": 0}
+{"timestamp": 1.0, "input_length": 128, "output_length": 128, "hash_ids": [90400100], "role": "target", "wave": 0}
+{"timestamp": 1.0, "input_length": 128, "output_length": 128, "hash_ids": [90400200], "role": "target", "wave": 0}
+{"timestamp": 1.0, "input_length": 128, "output_length": 128, "hash_ids": [90400300], "role": "target", "wave": 0}
+{"timestamp": 1.0, "input_length": 128, "output_length": 128, "hash_ids": [90400400], "role": "target", "wave": 0}
+{"timestamp": 1.0, "input_length": 128, "output_length": 128, "hash_ids": [90400500], "role": "target", "wave": 0}
+{"timestamp": 1.0, "input_length": 128, "output_length": 128, "hash_ids": [90400600], "role": "target", "wave": 0}
+{"timestamp": 1.0, "input_length": 128, "output_length": 128, "hash_ids": [90400700], "role": "target", "wave": 0}
+{"timestamp": 2.0, "input_length": 1024, "output_length": 128, "hash_ids": [90400050, 90400051, 90400052, 90400053, 90400054, 90400055, 90400056, 90400057], "role": "background", "wave": 0}
+{"timestamp": 2.0, "input_length": 1024, "output_length": 128, "hash_ids": [90400150, 90400151, 90400152, 90400153, 90400154, 90400155, 90400156, 90400157], "role": "background", "wave": 0}
+{"timestamp": 2.0, "input_length": 1024, "output_length": 128, "hash_ids": [90400250, 90400251, 90400252, 90400253, 90400254, 90400255, 90400256, 90400257], "role": "background", "wave": 0}
+{"timestamp": 2.0, "input_length": 1024, "output_length": 128, "hash_ids": [90400350, 90400351, 90400352, 90400353, 90400354, 90400355, 90400356, 90400357], "role": "background", "wave": 0}
+{"timestamp": 2.0, "input_length": 1024, "output_length": 128, "hash_ids": [90400450, 90400451, 90400452, 90400453, 90400454, 90400455, 90400456, 90400457], "role": "background", "wave": 0}
+{"timestamp": 2.0, "input_length": 1024, "output_length": 128, "hash_ids": [90400550, 90400551, 90400552, 90400553, 90400554, 90400555, 90400556, 90400557], "role": "background", "wave": 0}
+{"timestamp": 2.0, "input_length": 1024, "output_length": 128, "hash_ids": [90400650, 90400651, 90400652, 90400653, 90400654, 90400655, 90400656, 90400657], "role": "background", "wave": 0}
+{"timestamp": 2.0, "input_length": 1024, "output_length": 128, "hash_ids": [90400750, 90400751, 90400752, 90400753, 90400754, 90400755, 90400756, 90400757], "role": "background", "wave": 0}
+{"timestamp": 6.0, "input_length": 128, "output_length": 128, "hash_ids": [90400800], "role": "target", "wave": 1}
+{"timestamp": 6.0, "input_length": 128, "output_length": 128, "hash_ids": [90400900], "role": "target", "wave": 1}
+{"timestamp": 6.0, "input_length": 128, "output_length": 128, "hash_ids": [90401000], "role": "target", "wave": 1}
+{"timestamp": 6.0, "input_length": 128, "output_length": 128, "hash_ids": [90401100], "role": "target", "wave": 1}
+{"timestamp": 6.0, "input_length": 128, "output_length": 128, "hash_ids": [90401200], "role": "target", "wave": 1}
+{"timestamp": 6.0, "input_length": 128, "output_length": 128, "hash_ids": [90401300], "role": "target", "wave": 1}
+{"timestamp": 6.0, "input_length": 128, "output_length": 128, "hash_ids": [90401400], "role": "target", "wave": 1}
+{"timestamp": 6.0, "input_length": 128, "output_length": 128, "hash_ids": [90401500], "role": "target", "wave": 1}
+{"timestamp": 7.0, "input_length": 1024, "output_length": 128, "hash_ids": [90400850, 90400851, 90400852, 90400853, 90400854, 90400855, 90400856, 90400857], "role": "background", "wave": 1}
+{"timestamp": 7.0, "input_length": 1024, "output_length": 128, "hash_ids": [90400950, 90400951, 90400952, 90400953, 90400954, 90400955, 90400956, 90400957], "role": "background", "wave": 1}
+{"timestamp": 7.0, "input_length": 1024, "output_length": 128, "hash_ids": [90401050, 90401051, 90401052, 90401053, 90401054, 90401055, 90401056, 90401057], "role": "background", "wave": 1}
+{"timestamp": 7.0, "input_length": 1024, "output_length": 128, "hash_ids": [90401150, 90401151, 90401152, 90401153, 90401154, 90401155, 90401156, 90401157], "role": "background", "wave": 1}
+{"timestamp": 7.0, "input_length": 1024, "output_length": 128, "hash_ids": [90401250, 90401251, 90401252, 90401253, 90401254, 90401255, 90401256, 90401257], "role": "background", "wave": 1}
+{"timestamp": 7.0, "input_length": 1024, "output_length": 128, "hash_ids": [90401350, 90401351, 90401352, 90401353, 90401354, 90401355, 90401356, 90401357], "role": "background", "wave": 1}
+{"timestamp": 7.0, "input_length": 1024, "output_length": 128, "hash_ids": [90401450, 90401451, 90401452, 90401453, 90401454, 90401455, 90401456, 90401457], "role": "background", "wave": 1}
+{"timestamp": 7.0, "input_length": 1024, "output_length": 128, "hash_ids": [90401550, 90401551, 90401552, 90401553, 90401554, 90401555, 90401556, 90401557], "role": "background", "wave": 1}
+{"timestamp": 11.0, "input_length": 128, "output_length": 128, "hash_ids": [90401600], "role": "target", "wave": 2}
+{"timestamp": 11.0, "input_length": 128, "output_length": 128, "hash_ids": [90401700], "role": "target", "wave": 2}
+{"timestamp": 11.0, "input_length": 128, "output_length": 128, "hash_ids": [90401800], "role": "target", "wave": 2}
+{"timestamp": 11.0, "input_length": 128, "output_length": 128, "hash_ids": [90401900], "role": "target", "wave": 2}
+{"timestamp": 11.0, "input_length": 128, "output_length": 128, "hash_ids": [90402000], "role": "target", "wave": 2}
+{"timestamp": 11.0, "input_length": 128, "output_length": 128, "hash_ids": [90402100], "role": "target", "wave": 2}
+{"timestamp": 11.0, "input_length": 128, "output_length": 128, "hash_ids": [90402200], "role": "target", "wave": 2}
+{"timestamp": 11.0, "input_length": 128, "output_length": 128, "hash_ids": [90402300], "role": "target", "wave": 2}
